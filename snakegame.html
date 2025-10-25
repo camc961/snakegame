@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake Game</title>
+
+<style>
+body {
+  background-image: url("https://images.unsplash.com/photo-1503455637927-730bce8583c0?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1740");
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+p {
+color: white;
+}
+
+canvas {
+border: 10px solid rgb(244, 238, 238);
+display: block;
+margin: 10px auto;
+background-image: url("https://images.unsplash.com/photo-1503455637927-730bce8583c0?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1740");
+background-repeat: no-repeat;
+background-attachment: fixed;
+background-size: cover;
+}
+
+h1 {
+font-size: 48px;
+position: relative;
+line-height: 1.5;
+text-align: center;
+}
+
+body {
+margin: 0;
+padding: 0;
+height: 100vh;
+background-size: cover;
+background-position: center;
+transition: background-image 0.5s ease-in-out;
+}
+
+.image-container {
+    display:inline;
+    justify-content: space-around;
+    align-items: center;
+    
+    overflow: hidden;
+}
+
+.image-container img {
+    width: 100px;
+    height: 100px;
+    cursor: pointer;
+    border-radius: 50%;
+
+    transition: transform 0.2s ease-in-out;
+}
+
+.image-container img:hover {
+    transform: scale(1.7);
+}
+
+  </style>
+</head>
+<body>
+  <table width="100%">
+    <tr>
+      <td width="5%" style="color:white; border: 10px solid;">
+        <div class="image-container" style="border: 50px;">
+    <img src="https://images.unsplash.com/32/Mc8kW4x9Q3aRR3RkP5Im_IMG_4417.jpg?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1740" onclick="changeBackground('https://images.unsplash.com/32/Mc8kW4x9Q3aRR3RkP5Im_IMG_4417.jpg?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1740')" alt="Image 1"><br>
+    <img src="https://images.unsplash.com/photo-1492892132812-a00a8b245c45?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1740" onclick="changeBackground('https://images.unsplash.com/photo-1492892132812-a00a8b245c45?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1740')" alt="Image 2"><br>
+    <img src="https://images.unsplash.com/photo-1487088678257-3a541e6e3922?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGJhY2tncm91bmR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=900" onclick="changeBackground('https://images.unsplash.com/photo-1487088678257-3a541e6e3922?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGJhY2tncm91bmR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=900')" alt="Image 4"></div></td>
+<td width="90%">
+        <center>
+          <h1 style="color: rgb(255, 255, 255);">Campbell Snake Game</h1>
+        </center>
+        
+        <canvas id="snakeCanvas" width="900" height="400"></canvas>
+      </td>
+    </tr>
+  </table>  <script>
+    const canvas = document.getElementById("snakeCanvas");
+    const ctx = canvas.getContext("2d");
+    const boxSize = 15;
+
+    let snake = [{ x: 10 * boxSize, y: 10 * boxSize }];
+    let food = generateFood();
+    let score = 0;
+    let d;
+
+    document.addEventListener("keydown", direction);
+
+    function direction(event) {
+      if (event.keyCode == 37 && d != "RIGHT") {
+        d = "LEFT";
+      } else if (event.keyCode == 38 && d != "DOWN") {
+        d = "UP";
+      } else if (event.keyCode == 39 && d != "LEFT") {
+        d = "RIGHT";
+      } else if (event.keyCode == 40 && d != "UP") {
+        d = "DOWN";
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < snake.length; i++) {
+        ctx.fillStyle = i === 0 ? "#0000FF" : "#000000"; // Head color is blue
+        ctx.fillRect(snake[i].x, snake[i].y, boxSize, boxSize);
+        ctx.strokeStyle = "#000000";
+        ctx.strokeRect(snake[i].x, snake[i].y, boxSize, boxSize);
+      }
+
+      ctx.fillStyle = "#FFD700"; // Food color is black
+      ctx.fillRect(food.x, food.y, boxSize, boxSize);
+
+      let snakeX = snake[0].x;
+      let snakeY = snake[0].y;
+
+      if (d === "LEFT") snakeX -= boxSize;
+      if (d === "UP") snakeY -= boxSize;
+      if (d === "RIGHT") snakeX += boxSize;
+      if (d === "DOWN") snakeY += boxSize;
+
+      if (snakeX === food.x && snakeY === food.y) {
+        // Grow the snake by 5 boxes
+        score += 5;
+        for (let i = 0; i < 5; i++) {
+          snake.push({ x: snake[snake.length - 1].x, y: snake[snake.length - 1].y });
+        }
+        food = generateFood();
+      } else {
+        snake.pop();
+      }
+
+      const newHead = { x: snakeX, y: snakeY };
+
+      if (
+        snakeX < 0 ||
+        snakeY < 0 ||
+        snakeX >= canvas.width ||
+        snakeY >= canvas.height ||
+        collision(newHead, snake)
+      ) {
+        clearInterval(game);
+        alert("Game Over! Your score is " + score);
+        location.reload();
+      }
+
+      snake.unshift(newHead);
+
+      ctx.fillStyle = "#000000";
+      ctx.font = "20px Arial";
+      ctx.fillText("Score: " + score, boxSize, boxSize);
+    }
+
+    function collision(head, array) {
+      for (let i = 1; i < array.length; i++) {
+        if (head.x === array[i].x && head.y === array[i].y) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function generateFood() {
+      return {
+        x: Math.floor(Math.random() * 20) * boxSize,
+        y: Math.floor(Math.random() * 20) * boxSize
+      };
+    }
+
+    let game = setInterval(draw, 100);
+  </script>  <script>
+    function updateDateTime() {
+      var now1 = new Date();
+      var dateTimeString = now1.toLocaleString();
+      document.getElementById('time1').innerHTML = dateTimeString;
+    }
+
+    setInterval(updateDateTime, 1000);
+
+    updateDateTime();
+  </script>  <script>
+    function changeBackground(imageUrl) {
+      document.body.style.backgroundImage = `url(${imageUrl})`;
+    }
+  </script></body>
+</html>
